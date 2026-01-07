@@ -1,0 +1,81 @@
+[project]
+name = "sprout"
+version = "0.1.0"
+description = "Sprout: a real-time voice companion for kids. Streaming STT -> agent -> TTS over one WebSocket."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.128,<0.129",
+    "uvicorn[standard]>=0.40,<0.41",
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.12,<3",
+    "redis>=7.1,<8",
+    "websockets>=15.0.1,<16",
+    "anthropic>=0.75,<0.76",
+    "httpx>=0.28,<0.29",
+    "numpy>=2.3,<3",
+]
+
+[project.scripts]
+sprout = "sprout.app:main"
+
+[project.optional-dependencies]
+# Offline providers: faster-whisper (STT), Kokoro (TTS), Ollama (LLM, over HTTP).
+local = [
+    "faster-whisper>=1.2.1,<1.3",
+    "kokoro>=0.9.4,<0.10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0,<10",
+    "pytest-asyncio>=1.3,<2",
+    "pytest-timeout>=2.4,<3",
+    "fakeredis>=2.33,<3",
+    "ruff>=0.14,<0.15",
+    "mypy>=1.19,<2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sprout"]
+
+[tool.uv]
+# Resolve against the package index as it was when this was written, so the
+# lockfile is reproducible and doesn't silently drift.
+exclude-newer = "2026-01-05T00:00:00Z"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+strict = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+# redis-py types every command as `Awaitable[T] | T` (one class serves sync and
+# async), so each `await` trips this check. The async client always returns
+# awaitables.
+module = ["sprout.memory.store"]
+disable_error_code = ["misc"]
+
+[[tool.mypy.overrides]]
+module = ["faster_whisper.*", "kokoro.*", "fakeredis.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+timeout = 30
