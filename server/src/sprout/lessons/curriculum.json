@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "animal-sounds",
+      "title": "Animal sounds",
+      "topics": ["animals", "farm", "dogs", "cats", "sounds"],
+      "ages": [3, 5],
+      "steps": [
+        {"ask": "What sound does a cow make?", "answer": "moo"},
+        {"ask": "What sound does a duck make?", "answer": "quack"},
+        {"ask": "What animal says baa?", "answer": "a sheep (or lamb)"},
+        {"ask": "Can you roar like a lion?", "answer": "any roar counts"}
+      ]
+    },
+    {
+      "id": "counting-to-ten",
+      "title": "Counting to ten",
+      "topics": ["numbers", "counting", "math"],
+      "ages": [3, 5],
+      "steps": [
+        {"ask": "Let's count together. One, two, three... what comes next?", "answer": "four"},
+        {"ask": "What number comes after six?", "answer": "seven"},
+        {"ask": "If you have two hands, how many hands is that?", "answer": "two"},
+        {"ask": "Can you count from seven to ten?", "answer": "seven, eight, nine, ten"}
+      ]
+    },
+    {
+      "id": "colors-around-us",
+      "title": "Colors around us",
+      "topics": ["colors", "art", "rainbow"],
+      "ages": [3, 6],
+      "steps": [
+        {"ask": "What color is the sky on a sunny day?", "answer": "blue"},
+        {"ask": "What color is a banana?", "answer": "yellow"},
+        {"ask": "If you mix red and yellow paint, what color do you get?", "answer": "orange"},
+        {"ask": "Can you name something green?", "answer": "any green thing: grass, leaves, frogs..."}
+      ]
+    },
+    {
+      "id": "first-sounds",
+      "title": "First sounds in words",
+      "topics": ["reading", "phonics", "letters", "words"],
+      "ages": [4, 6],
+      "steps": [
+        {"ask": "What sound does the word 'sun' start with?", "answer": "sss / the letter S"},
+        {"ask": "What sound does 'map' start with?", "answer": "mmm / the letter M"},
+        {"ask": "Can you think of a word that starts like 'ball'?", "answer": "any b-word: bat, bear, bus..."},
+        {"ask": "Does 'cat' rhyme with 'hat' or with 'dog'?", "answer": "hat"}
+      ]
+    },
+    {
+      "id": "adding-small-numbers",
+      "title": "Adding small numbers",
+      "topics": ["numbers", "math", "adding"],
+      "ages": [5, 7],
+      "steps": [
+        {"ask": "If you have two apples and get one more, how many apples?", "answer": "three"},
+        {"ask": "What is three plus two?", "answer": "five"},
+        {"ask": "Four birds sit on a branch and two more land. How many birds now?", "answer": "six"},
+        {"ask": "What is five plus five?", "answer": "ten"}
+      ]
+    },
+    {
+      "id": "space-explorers",
+      "title": "Space explorers",
+      "topics": ["space", "planets", "rockets", "stars", "moon", "science"],
+      "ages": [5, 8],
+      "steps": [
+        {"ask": "What is the big hot star we see in the day?", "answer": "the sun"},
+        {"ask": "What do we call the place where astronauts live and work in space, or the rocket they ride?", "answer": "space station or rocket / spaceship"},
+        {"ask": "Which planet do we live on?", "answer": "Earth"},
+        {"ask": "Which is bigger, the Earth or the Moon?", "answer": "the Earth"}
+      ]
+    },
+    {
+      "id": "dinosaur-facts",
+      "title": "Dinosaur detectives",
+      "topics": ["dinosaurs", "animals", "science", "history"],
+      "ages": [5, 8],
+      "steps": [
+        {"ask": "Some dinosaurs ate plants and some ate meat. What did T. rex eat?", "answer": "meat"},
+        {"ask": "What do we call the bones and prints dinosaurs left in rocks?", "answer": "fossils"},
+        {"ask": "Do any dinosaurs still live today? Hint: they can fly and sing.", "answer": "birds"},
+        {"ask": "Would you rather be a fast dinosaur or a very big one? Why?", "answer": "open answer; any reason counts"}
+      ]
+    },
+    {
+      "id": "kind-words",
+      "title": "Kind words",
+      "topics": ["feelings", "friends", "kindness", "school"],
+      "ages": [4, 8],
+      "steps": [
+        {"ask": "What could you say to a friend who looks sad?", "answer": "open answer; anything caring"},
+        {"ask": "What are the magic words when you want something?", "answer": "please (and thank you)"},
+        {"ask": "How do you think someone feels when they get left out of a game?", "answer": "sad / lonely, any feeling word"},
+        {"ask": "Can you tell me one kind thing you did this week?", "answer": "open answer"}
+      ]
+    }
+  ]
+}
