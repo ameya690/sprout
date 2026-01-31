@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Types
+        run: uv run mypy
+      - name: Tests (fake providers + fakeredis, includes WebSocket end-to-end)
+        run: uv run pytest -q
+      - name: Lockfile is up to date
+        run: uv lock --check
+
+  server-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build the API image
+        run: docker build -t sprout-api server
+      - name: Smoke test the stack with fake providers
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do curl -sf localhost:8000/healthz && break; sleep 1; done
+          cd server && uv run --no-project --with "websockets>=15,<16" python scripts/demo_cli.py --scripted --child ci
+          docker compose down
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.38.x
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: flutter test
+
+  app-android:
+    needs: app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.38.x
+          channel: stable
+          cache: true
+      - name: Generate platform folders
+        run: ./tool/bootstrap.sh
+      - run: grep -q RECORD_AUDIO android/app/src/main/AndroidManifest.xml
+      - name: Build debug APK
+        run: flutter build apk --debug
