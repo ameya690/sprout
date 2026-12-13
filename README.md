@@ -205,7 +205,3 @@ docs/                 LATENCY.md, NATURALNESS.md
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
----
-
-*Sprout was originally built in January 2026; that repository was lost, and this is a reconstruction of it.*
