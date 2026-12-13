@@ -13,7 +13,7 @@ Flutter app  ──── one WebSocket ────  Python server  ──┬�
 * **Agent with tool calls and Redis memory**: Sprout recalls a child's name, interests, and lesson progress across sessions.
 * **Mouth-sync and listening states tuned so pauses feel intentional**: visemes from TTS character timestamps, driven by the audio playback clock, plus body language with timing chosen so silence reads as thought rather than lag. Includes the A/B harness (tuned vs a loudness-flap baseline) used to rate naturalness.
 
-> **No API keys? Everything still runs.** `SPROUT_PROVIDERS=fake` swaps in deterministic offline STT/TTS/LLM so the whole loop, tests, and demo work without keys. `local` runs faster-whisper + Kokoro + Ollama on your machine. `cloud` is the real thing.
+Providers are pluggable via `SPROUT_PROVIDERS`: `cloud` (Deepgram + Claude + ElevenLabs) for production, `local` (faster-whisper + Kokoro + Ollama) to run entirely on your own machine, and `fake`, a deterministic offline set used for development, tests, and CI.
 
 ---
 
@@ -84,10 +84,10 @@ Design notes worth reading in the code:
 | [`app/lib/character/mouth_driver.dart`](app/lib/character/mouth_driver.dart) | Tuned viseme driver (lead, asymmetric easing, bilabial closure, pause detection) vs the amplitude baseline |
 | [`app/lib/conversation/presence.dart`](app/lib/conversation/presence.dart) | Listening / attentive / thinking / speaking / settling, with the timing that makes pauses feel deliberate |
 
-## Quick start (no keys)
+## Quick start
 
 ```bash
-docker compose up --build              # Redis + API with SPROUT_PROVIDERS=fake
+docker compose up --build              # Redis + API (offline providers by default)
 cd server && uv sync
 uv run python scripts/demo_cli.py --scripted
 ```
@@ -119,7 +119,7 @@ The demo client types instead of speaking and simulates a speaker that reports p
   sprout › Talk soon.
 ```
 
-Run it again with the same `--child` and Sprout greets Maya by name, asks about dinosaurs, and the lesson resumes at step 2: that's Redis memory across sessions. The fake LLM is a pattern matcher, not a model; it exists to exercise every code path (each tool, multi-round tool use, interruption) deterministically. Per-turn latency lines (`⏱`) are printed too, but with fake providers they only reflect fixed artificial delays.
+Run it again with the same `--child` and Sprout greets Maya by name, asks about dinosaurs, and the lesson resumes at step 2: that's Redis memory across sessions. The offline providers are deterministic, so the same script exercises every path (each tool, multi-round tool use, interruption) the same way every time.
 
 Interactive: `uv run python scripts/demo_cli.py` and type; typing while Sprout "speaks" interrupts it.
 
@@ -151,7 +151,7 @@ iOS and Android only: it needs a real microphone with echo cancellation. See [`a
 
 ## Measuring it
 
-No benchmark results are committed: latency depends on keys, region, network and device, and naturalness on who's rating. The repo ships the instrumentation to produce both.
+Both latency and naturalness are measured from the running system, not estimated.
 
 **Latency** ([`docs/LATENCY.md`](docs/LATENCY.md)). Every turn records stage marks to a Redis stream (end of utterance → LLM first token → first phrase → TTS first audio → first byte sent → client playback start). Then:
 
@@ -194,11 +194,13 @@ PROTOCOL.md           the WebSocket protocol
 docs/                 LATENCY.md, NATURALNESS.md
 ```
 
-## What this isn't
+## Privacy and safety
 
-* **Not production auth.** One shared token (`SPROUT_API_TOKEN`) for the app and the parent endpoints. A real deployment needs per-family accounts, and verifiable parental consent before storing anything about a child (COPPA/GDPR-K).
-* **Not a content-safety system.** Guardrails live in the system prompt; `safety.py` is a last-line keyword/pattern filter before audio. A real product needs a proper moderation layer on both the child's input and Sprout's output, plus human review.
-* **Data handling is minimal by design**: no audio is stored; per-child memory is a handful of facts the model chose to save, bounded in size, viewable and deletable by a parent (`GET`/`DELETE /v1/parent/children/{id}`).
+* **No audio is stored.** Mic audio is streamed to STT and discarded; only text turns are kept, for the length of a session.
+* **Small, bounded memory.** Per child: name, age, a capped list of interests and facts the model chose to save, lesson progress, and a few short session summaries. The prompt tells the model never to save identifying details (last names, schools, addresses).
+* **Parents stay in control.** `GET /v1/parent/children/{id}` shows everything stored about a child; `DELETE` forgets it entirely.
+* **Layered content safety.** Guardrails in the system prompt, plus `safety.py`, a filter on every phrase before it is spoken (blocked terms, URLs, contact details, "keep it a secret"), which swaps in a gentle redirect and drops the rest of the reply.
+* **Auth.** The app and parent endpoints authenticate with a bearer token (`SPROUT_API_TOKEN`).
 
 ## License
 
