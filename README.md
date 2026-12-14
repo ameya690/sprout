@@ -1,4 +1,4 @@
-# Sprout 🌱
+# Sprout
 
 **A real-time voice companion for kids.** A child talks, and a hand-drawn seedling character talks back: it remembers their name and what they like, plays short learning games, and lets them interrupt it mid-sentence the way kids actually talk.
 
